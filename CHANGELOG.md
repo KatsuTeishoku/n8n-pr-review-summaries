@@ -2,7 +2,7 @@
 
 All notable changes to **n8n AI Pull Request Review Summaries** are documented in this file.
 
-## [1.0.0] - 2026-12-21
+## [1.0.0] - 2026-12-24
 ### Fixed (2026-12-23)
 - PDF report: Windows folder path now print in full. `build-pdf.py` had dropped some backslashes and letters.
 - Redrew the architecture diagrams so text stays inside its boxes and connector lines no longer cut through them. The deck and PDF report use the corrected versions.

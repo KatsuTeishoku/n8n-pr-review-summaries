@@ -69,7 +69,7 @@ HTML = f"""<!doctype html>
   <div class="meta-box">
     <table class="meta-grid">
       <tr><td><strong>Author</strong></td><td>Jhaycee Anthony P. Acain (AI Automation Engineer &amp; Full-Stack Developer)</td></tr>
-      <tr><td><strong>Version &amp; Release Date</strong></td><td>v1.0.0 — December 21, 2026 (Asia/Manila / PHT)</td></tr>
+      <tr><td><strong>Version &amp; Release Date</strong></td><td>v1.0.0 — December 24, 2026 (Asia/Manila / PHT)</td></tr>
       <tr><td><strong>Stack</strong></td><td>n8n, PostgreSQL 16 (pgcrypto), Python 3.12 Slim, Grafana OSS 13.0.2, Docker Compose</td></tr>
       <tr><td><strong>Deployment Modes</strong></td><td>Attach to Project 1 n8n (:8443) OR Standalone Profile (:5681) — Linux &amp; Windows 11</td></tr>
       <tr><td><strong>Monthly Cost</strong></td><td>₱0 / $0 per month (100% open-source, self-hosted; optional local Ollama or OpenAI-compatible LLM)</td></tr>
@@ -291,7 +291,7 @@ HTML = f"""<!doctype html>
   <li><strong>HTTP 401 on webhook:</strong> Re-run <code>apply-config.sh</code> / <code>apply-config.ps1</code> to sync <code>.env</code> secrets into <code>pr_review.reviewer_config</code>.</li>
   <li><strong><code>$env</code> blocked in n8n:</strong> Intentional security hardening; always configure runtime values via <code>.env</code> + <code>apply-config</code>.</li>
   <li><strong>Port conflict (3003/8101/5681):</strong> Override <code>GRAFANA_HOST_PORT</code>, <code>MOCK_HOST_PORT</code>, or <code>STANDALONE_N8N_PORT</code> in <code>.env</code>.</li>
-  <li><strong>Changelog <code>v1.0.0</code> (2026-12-21):</strong> Initial verified release — dual-mode Compose stack, PostgreSQL 16 <code>pr_review</code> schema, <code>pr-review-mock-hub</code>, 12-panel monochrome Grafana dashboard, 6 n8n workflows, Linux &amp; Windows 11 scripts, live benchmarks, Playwright demo, and formal documentation.</li>
+  <li><strong>Changelog <code>v1.0.0</code> (2026-12-24):</strong> Initial verified release — dual-mode Compose stack, PostgreSQL 16 <code>pr_review</code> schema, <code>pr-review-mock-hub</code>, 12-panel monochrome Grafana dashboard, 6 n8n workflows, Linux &amp; Windows 11 scripts, live benchmarks, Playwright demo, and formal documentation.</li>
 </ul>
 
 </body>
