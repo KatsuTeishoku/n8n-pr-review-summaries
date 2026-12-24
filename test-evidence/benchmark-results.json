@@ -1,0 +1,134 @@
+{
+  "timestamp": "2026-12-21 12:14:02 PHT",
+  "auth_tests": {
+    "passed": 6,
+    "total": 6,
+    "details": {
+      "gh_valid_200": true,
+      "gh_tampered_401": true,
+      "gh_missing_401": true,
+      "gl_valid_200": true,
+      "gl_wrong_401": true,
+      "gl_missing_401": true
+    }
+  },
+  "idempotency_replay": {
+    "passed": 5,
+    "total": 5
+  },
+  "commit_sha_dedupe": {
+    "first_queued": true,
+    "second_commit_dup": true,
+    "third_commit_dup": true,
+    "reviews_created": 1,
+    "passed": true
+  },
+  "risk_accuracy": {
+    "passed": 8,
+    "total": 8,
+    "tp": 4,
+    "fp": 0,
+    "tn": 4,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "leaked_secrets_to_llm": 0,
+    "details": [
+      {
+        "case": "safe_docs",
+        "expected": "low",
+        "got": "low",
+        "redacted": 0,
+        "category_ok": true
+      },
+      {
+        "case": "safe_test",
+        "expected": "low",
+        "got": "low",
+        "redacted": 0,
+        "category_ok": true
+      },
+      {
+        "case": "safe_ui",
+        "expected": "low",
+        "got": "low",
+        "redacted": 0,
+        "category_ok": true
+      },
+      {
+        "case": "safe_helper",
+        "expected": "low",
+        "got": "low",
+        "redacted": 0,
+        "category_ok": true
+      },
+      {
+        "case": "risky_secret",
+        "expected": "critical",
+        "got": "critical",
+        "redacted": 3,
+        "category_ok": true
+      },
+      {
+        "case": "risky_auth",
+        "expected": "high",
+        "got": "high",
+        "redacted": 0,
+        "category_ok": true
+      },
+      {
+        "case": "risky_sql",
+        "expected": "high",
+        "got": "high",
+        "redacted": 0,
+        "category_ok": true
+      },
+      {
+        "case": "risky_infra",
+        "expected": "high",
+        "got": "high",
+        "redacted": 0,
+        "category_ok": true
+      }
+    ]
+  },
+  "mixed_load_120": {
+    "events_sent": 120,
+    "github_events": 60,
+    "gitlab_events": 60,
+    "workers": 4,
+    "captured_200": 120,
+    "capture_rate_pct": 100.0,
+    "wall_sec": 5.12,
+    "throughput_eps": 23.44,
+    "http_latency_ms": {
+      "p50": 182.51,
+      "p95": 225.76,
+      "p99": 245.12
+    },
+    "postgres_write_ms": {
+      "p50": 0.32,
+      "p95": 0.43
+    },
+    "ai_review_ms": {
+      "p50": 6.0,
+      "p95": 11.0
+    },
+    "ai_json_valid_pct": 100.0,
+    "reviews_saved": 120,
+    "high_critical_prs": 96,
+    "total_risk_flags": 168,
+    "total_redactions": 48,
+    "comments_posted": 120,
+    "unique_comments": 120,
+    "duplicate_comments": 0,
+    "leaked_secrets_to_llm": 0
+  },
+  "outage_503_recovery": {
+    "queued_during_503": 4,
+    "recovered": true,
+    "recovery_sec": 12.44,
+    "comments_added": 4,
+    "duplicate_comments": 0
+  }
+}

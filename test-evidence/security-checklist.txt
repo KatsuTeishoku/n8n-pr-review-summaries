@@ -1,0 +1,13 @@
+[PASS] 01. All published ports bind strictly to 127.0.0.1
+[PASS] 02. PostgreSQL has no host port binding
+[PASS] 03. .env file permissions are 0600
+[PASS] 04. .env is listed in .gitignore
+[PASS] 05. Zero $env references in n8n workflows
+[PASS] 06. Standalone n8n sets N8N_BLOCK_ENV_ACCESS_IN_NODE=true
+[PASS] 07. All 4 compose services set no-new-privileges:true
+[PASS] 08. pr-review-mock-hub runs with read_only: true rootfs
+[PASS] 09. All 4 compose services enforce mem_limit
+[PASS] 10. grafana_ro can read v_kpis view
+[PASS] 11. grafana_ro denied SELECT on reviewer_config secrets
+[PASS] 12. Zero unredacted secrets leaked to AI endpoint
+=== SECURITY CHECKLIST: 12/12 PASS ===

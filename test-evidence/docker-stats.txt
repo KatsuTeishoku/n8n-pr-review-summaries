@@ -1,0 +1,5 @@
+NAME                 CPU %     MEM USAGE / LIMIT   MEM %
+pr-review-postgres   0.01%     39.46MiB / 512MiB   7.71%
+pr-review-mock-hub   0.01%     16.96MiB / 128MiB   13.25%
+pr-review-grafana    0.36%     148.9MiB / 384MiB   38.78%
+n8n                  0.35%     425MiB / 15.63GiB   2.66%

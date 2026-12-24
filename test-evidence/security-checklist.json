@@ -1,0 +1,54 @@
+{
+  "passed": 12,
+  "total": 12,
+  "checks": [
+    {
+      "name": "01. All published ports bind strictly to 127.0.0.1",
+      "passed": true
+    },
+    {
+      "name": "02. PostgreSQL has no host port binding",
+      "passed": true
+    },
+    {
+      "name": "03. .env file permissions are 0600",
+      "passed": true
+    },
+    {
+      "name": "04. .env is listed in .gitignore",
+      "passed": true
+    },
+    {
+      "name": "05. Zero $env references in n8n workflows",
+      "passed": true
+    },
+    {
+      "name": "06. Standalone n8n sets N8N_BLOCK_ENV_ACCESS_IN_NODE=true",
+      "passed": true
+    },
+    {
+      "name": "07. All 4 compose services set no-new-privileges:true",
+      "passed": true
+    },
+    {
+      "name": "08. pr-review-mock-hub runs with read_only: true rootfs",
+      "passed": true
+    },
+    {
+      "name": "09. All 4 compose services enforce mem_limit",
+      "passed": true
+    },
+    {
+      "name": "10. grafana_ro can read v_kpis view",
+      "passed": true
+    },
+    {
+      "name": "11. grafana_ro denied SELECT on reviewer_config secrets",
+      "passed": true
+    },
+    {
+      "name": "12. Zero unredacted secrets leaked to AI endpoint",
+      "passed": true
+    }
+  ]
+}
