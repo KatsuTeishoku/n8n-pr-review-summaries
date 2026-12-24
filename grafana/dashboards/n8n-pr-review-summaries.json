@@ -1,0 +1,557 @@
+{
+  "uid": "pr-review-summaries-v1",
+  "title": "n8n AI Pull Request Review Summaries (Monochrome)",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "Asia/Manila",
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total PRs Ingested",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#111111"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#111111",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT total_prs FROM pr_review.v_kpis;"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "AI Reviews Completed",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#111111"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#111111",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT total_reviews FROM pr_review.v_kpis;"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "High / Critical Risk PRs",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#111111"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#111111",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT high_critical_prs FROM pr_review.v_kpis;"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Secrets & PII Redacted",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#111111"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#111111",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT total_redactions FROM pr_review.v_kpis;"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Comments Delivered",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#111111"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#111111",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT comments_sent FROM pr_review.v_kpis;"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Avg AI Latency (ms)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#111111"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#111111",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT avg_ai_latency_ms FROM pr_review.v_kpis;"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "PR Reviews Over Time (by Minute)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#111111"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('minute', created_at) AS time, COUNT(*) AS reviews FROM pr_review.v_reviews GROUP BY 1 ORDER BY 1;"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "barchart",
+      "title": "Risk Level Distribution",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#222222"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT UPPER(risk_level) AS risk_level, COUNT(*) AS prs FROM pr_review.v_reviews GROUP BY risk_level ORDER BY CASE risk_level WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END;"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "barchart",
+      "title": "Top Risk Flag Categories",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#444444"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT category, COUNT(*) AS hits FROM pr_review.v_risk_flags GROUP BY category ORDER BY hits DESC LIMIT 8;"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Comment Outbox Delivery Status",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT status, COUNT(*) AS items, ROUND(AVG(tries)::NUMERIC, 2) AS avg_tries, ROUND(AVG(delivery_sec)::NUMERIC, 2) AS avg_sec FROM pr_review.v_outbox_summary GROUP BY status ORDER BY items DESC;"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Repository Risk Summary",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 11,
+        "w": 16,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT provider, repo, COUNT(*) AS prs, COUNT(*) FILTER (WHERE risk_level IN ('high','critical')) AS high_crit, SUM(flag_count) AS flags, SUM(redacted_count) AS redacted, ROUND(AVG(risk_score)::NUMERIC, 1) AS avg_score FROM pr_review.v_reviews GROUP BY provider, repo ORDER BY high_crit DESC, prs DESC LIMIT 12;"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Recent AI Pull Request Reviews",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pr-review-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pr-review-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT provider, repo, pr_number AS pr, LEFT(commit_sha, 8) AS sha, UPPER(risk_level) AS risk, risk_score AS score, flag_count AS flags, redacted_count AS redacted, approval_recommendation AS rec, ai_latency_ms AS ai_ms, summary FROM pr_review.v_reviews ORDER BY created_at DESC LIMIT 20;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: PR Review Postgres
+    type: grafana-postgresql-datasource
+    uid: pr-review-postgres
+    access: proxy
+    url: pr-review-postgres:5432
+    user: grafana_ro
+    isDefault: true
+    editable: false
+    jsonData:
+      database: ${PR_DB}
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: ${GRAFANA_DB_PASSWORD}
