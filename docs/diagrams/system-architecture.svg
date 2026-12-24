@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #111111; }
+      .sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; fill: #555555; }
+      .sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #333333; letter-spacing: 0.8px; }
+      .box { fill: #ffffff; stroke: #111111; stroke-width: 2; rx: 6; }
+      .box-dark { fill: #111111; stroke: #111111; stroke-width: 2; rx: 6; }
+      .box-soft { fill: #f5f5f5; stroke: #222222; stroke-width: 1.8; rx: 6; }
+      .group { fill: #fafafa; stroke: #888888; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 8; }
+      .bt { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #111111; }
+      .bt-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .bs { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.5px; fill: #444444; }
+      .bs-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.5px; fill: #dddddd; }
+      .line { stroke: #111111; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .line-dash { stroke: #444444; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrow); }
+      .lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #222222; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="675"/>
+  <rect x="0" y="0" width="1200" height="4" fill="#111111"/>
+  <text class="title" x="40" y="48">System Architecture — n8n AI Pull Request Review Summaries</text>
+  <text class="sub" x="40" y="70">100% Free Self-Hosted Stack (₱0/mo) | 205.32 MiB RAM | 127.0.0.1-Only Ports | Least-Privilege DB</text>
+  <line x1="40" y1="84" x2="1160" y2="84" stroke="#dddddd" stroke-width="1.5"/>
+
+  <!-- Left: Git Providers -->
+  <rect class="box" x="40" y="130" width="210" height="110"/>
+  <text class="bt" x="58" y="160">GitHub Pull Requests</text>
+  <text class="bs" x="58" y="182">Webhook: pull_request</text>
+  <text class="bs" x="58" y="200">X-Hub-Signature-256</text>
+  <text class="bs" x="58" y="218">X-GitHub-Delivery</text>
+
+  <rect class="box" x="40" y="275" width="210" height="110"/>
+  <text class="bt" x="58" y="305">GitLab Merge Requests</text>
+  <text class="bs" x="58" y="327">Webhook: Merge Request</text>
+  <text class="bs" x="58" y="345">X-Gitlab-Token</text>
+  <text class="bs" x="58" y="363">X-Gitlab-Event-UUID</text>
+
+  <!-- Center: Docker Network -->
+  <rect class="group" x="295" y="108" width="600" height="510"/>
+  <text class="sec" x="315" y="132">DOCKER BRIDGE NETWORK: n8n-pr-review-summaries_net (127.0.0.1-ONLY)</text>
+
+  <rect class="box-dark" x="325" y="156" width="250" height="140"/>
+  <text class="bt-w" x="343" y="186">n8n Workflow Engine</text>
+  <text class="bs-w" x="343" y="208">Attach: Project 1 n8n (:8443)</text>
+  <text class="bs-w" x="343" y="226">Standalone: pr-review-n8n (:5681)</text>
+  <text class="bs-w" x="343" y="246">6 workflows (PR-01 .. PR-06)</text>
+  <text class="bs-w" x="343" y="264">N8N_BLOCK_ENV_ACCESS=true</text>
+  <text class="bs-w" x="343" y="282">No $env; SQL config table</text>
+
+  <rect class="box" x="620" y="156" width="250" height="140"/>
+  <text class="bt" x="638" y="186">pr-review-mock-hub</text>
+  <text class="bs" x="638" y="208">127.0.0.1:8101 | 16.96 MiB RAM</text>
+  <text class="bs" x="638" y="226">Python 3.12 Slim, read-only rootfs</text>
+  <text class="bs" x="638" y="246">/v1/chat/completions (Local AI)</text>
+  <text class="bs" x="638" y="264">PR Comment API + 503 Fault Toggle</text>
+  <text class="bs" x="638" y="282">Monochrome PR Review Inbox UI</text>
+
+  <rect class="box-soft" x="325" y="346" width="250" height="140"/>
+  <text class="bt" x="343" y="376">pr-review-postgres</text>
+  <text class="bs" x="343" y="398">PostgreSQL 16 Alpine (internal only)</text>
+  <text class="bs" x="343" y="416">39.46 MiB RAM | limit 512 MiB</text>
+  <text class="bs" x="343" y="436">pgcrypto HMAC + SKIP LOCKED</text>
+  <text class="bs" x="343" y="454">Schema: pr_review + 5 views</text>
+  <text class="bs" x="343" y="472">Role: grafana_ro (SELECT views only)</text>
+
+  <rect class="box" x="620" y="346" width="250" height="140"/>
+  <text class="bt" x="638" y="376">pr-review-grafana</text>
+  <text class="bs" x="638" y="398">Grafana OSS 13.0.2 | 127.0.0.1:3003</text>
+  <text class="bs" x="638" y="416">148.9 MiB RAM | limit 384 MiB</text>
+  <text class="bs" x="638" y="436">12-panel light monochrome dashboard</text>
+  <text class="bs" x="638" y="454">Reads via grafana_ro only</text>
+  <text class="bs" x="638" y="472">Zero access to reviewer_config</text>
+
+  <rect class="box-soft" x="325" y="514" width="545" height="80"/>
+  <text class="bt" x="343" y="542">Security &amp; Footprint Summary (Verified Live)</text>
+  <text class="bs" x="343" y="564">Total Project 11 stack: 205.32 MiB RAM | ₱0 / $0 per month | 12/12 security checks PASS</text>
+  <text class="bs" x="343" y="582">no-new-privileges:true on all services | .env 0600 | 0 secrets leaked to LLM</text>
+
+  <!-- Right: Optional External AI / Real APIs -->
+  <rect class="box" x="940" y="130" width="220" height="120"/>
+  <text class="bt" x="958" y="160">Optional Local Ollama</text>
+  <text class="bs" x="958" y="182">AI_PROVIDER=ollama</text>
+  <text class="bs" x="958" y="200">host.docker.internal:11434</text>
+  <text class="bs" x="958" y="218">OpenAI-compatible JSON</text>
+  <text class="bs" x="958" y="236">₱0/mo on local GPU/CPU</text>
+
+  <rect class="box" x="940" y="280" width="220" height="120"/>
+  <text class="bt" x="958" y="310">Optional Real Git APIs</text>
+  <text class="bs" x="958" y="332">PR_MODE=real</text>
+  <text class="bs" x="958" y="350">GitHub PR Comments API</text>
+  <text class="bs" x="958" y="368">GitLab MR Notes API</text>
+  <text class="bs" x="958" y="386">Ingress via Tunnel / Funnel</text>
+
+  <rect class="box-soft" x="940" y="430" width="220" height="120"/>
+  <text class="bt" x="958" y="460">Operator Browser</text>
+  <text class="bs" x="958" y="482">Inbox: 127.0.0.1:8101</text>
+  <text class="bs" x="958" y="500">Grafana: 127.0.0.1:3003</text>
+  <text class="bs" x="958" y="518">n8n UI: localhost:8443</text>
+  <text class="bs" x="958" y="536">(or localhost:5681)</text>
+
+  <!-- Arrows -->
+  <path class="line" d="M 250 185 L 325 205"/>
+  <path class="line" d="M 250 330 L 325 250"/>
+  <path class="line" d="M 575 215 L 620 215"/>
+  <path class="line" d="M 450 296 L 450 346"/>
+  <path class="line" d="M 620 416 L 575 416"/>
+  <path class="line-dash" d="M 870 190 L 940 190"/>
+  <path class="line-dash" d="M 870 250 L 940 330"/>
+  <path class="line-dash" d="M 870 430 L 940 480"/>
+
+  <text class="sub" x="40" y="655">Project 11: n8n AI Pull Request Review Summaries (v1.0.0) — Monochrome Technical Diagram</text>
+</svg>

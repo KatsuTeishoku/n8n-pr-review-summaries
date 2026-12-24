@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #111111; }
+      .sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; fill: #555555; }
+      .sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #333333; letter-spacing: 0.8px; }
+      .box { fill: #ffffff; stroke: #111111; stroke-width: 2; rx: 6; }
+      .box-dark { fill: #111111; stroke: #111111; stroke-width: 2; rx: 6; }
+      .box-soft { fill: #f5f5f5; stroke: #222222; stroke-width: 1.8; rx: 6; }
+      .group { fill: #fafafa; stroke: #888888; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 8; }
+      .bt { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #111111; }
+      .bt-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .bs { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.5px; fill: #444444; }
+      .bs-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.5px; fill: #dddddd; }
+      .line { stroke: #111111; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .line-dash { stroke: #444444; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrow); }
+      .lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #222222; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="675"/>
+  <rect x="0" y="0" width="1200" height="4" fill="#111111"/>
+  <text class="title" x="40" y="48">n8n 6-Workflow Pipeline — AI Pull Request Review Summaries</text>
+  <text class="sub" x="40" y="70">Signed GitHub/GitLab Ingress -&gt; Secret Redaction &amp; Risk Scan -&gt; AI Review -&gt; Atomic Outbox Commenting</text>
+  <line x1="40" y1="84" x2="1160" y2="84" stroke="#dddddd" stroke-width="1.5"/>
+
+  <!-- Ingress Group -->
+  <rect class="group" x="40" y="106" width="270" height="310"/>
+  <text class="sec" x="56" y="128">1. WEBHOOK INGRESS</text>
+
+  <rect class="box" x="58" y="148" width="234" height="108"/>
+  <text class="bt" x="72" y="174">PR - 01 GitHub PR Webhook</text>
+  <text class="bs" x="72" y="195">POST /webhook/pr-github</text>
+  <text class="bs" x="72" y="213">pgcrypto HMAC-SHA256 (401 on fail)</text>
+  <text class="bs" x="72" y="231">Delivery-ID + Commit-SHA dedupe</text>
+
+  <rect class="box" x="58" y="282" width="234" height="108"/>
+  <text class="bt" x="72" y="308">PR - 02 GitLab MR Webhook</text>
+  <text class="bs" x="72" y="329">POST /webhook/pr-gitlab</text>
+  <text class="bs" x="72" y="347">X-Gitlab-Token SHA-256 verify</text>
+  <text class="bs" x="72" y="365">Delivery-ID + Commit-SHA dedupe</text>
+
+  <!-- Core Review Sub-Workflow -->
+  <rect class="group" x="355" y="106" width="380" height="310"/>
+  <text class="sec" x="371" y="128">2. REDACT, RISK-SCAN &amp; AI REVIEW</text>
+
+  <rect class="box-dark" x="373" y="148" width="344" height="242"/>
+  <text class="bt-w" x="391" y="178">PR - 03 Diff Redactor &amp; AI Reviewer</text>
+  <text class="bs-w" x="391" y="202">1. Claim pending PRs (FOR UPDATE SKIP LOCKED)</text>
+  <text class="bs-w" x="391" y="224">2. Fetch unified diff (inline / GitHub / GitLab API)</text>
+  <text class="bs-w" x="391" y="246">3. Redact secrets &amp; PII (AWS, PAT, JWT, email, IP)</text>
+  <text class="bs-w" x="391" y="268">4. Deterministic Risk Scanner (6 categories)</text>
+  <text class="bs-w" x="391" y="290">5. Call AI (/v1/chat/completions) on redacted diff</text>
+  <text class="bs-w" x="391" y="312">6. Validate JSON, merge flags, score 0-100</text>
+  <text class="bs-w" x="391" y="334">7. Save review + enqueue comment_outbox</text>
+  <text class="bs-w" x="391" y="360">0 unredacted secrets ever reach the LLM</text>
+
+  <!-- Outbox Dispatcher -->
+  <rect class="group" x="780" y="106" width="380" height="310"/>
+  <text class="sec" x="796" y="128">3. ATOMIC COMMENT DISPATCH</text>
+
+  <rect class="box" x="798" y="148" width="344" height="122"/>
+  <text class="bt" x="814" y="176">PR - 04 Outbox Comment Dispatcher</text>
+  <text class="bs" x="814" y="198">claim_outbox(25) with 'processing' lease</text>
+  <text class="bs" x="814" y="216">FOR UPDATE SKIP LOCKED -> 0 duplicates</text>
+  <text class="bs" x="814" y="234">POST GitHub PR Comment / GitLab MR Note</text>
+  <text class="bs" x="814" y="252">Exponential backoff on HTTP 503 / network error</text>
+
+  <rect class="box-soft" x="798" y="292" width="344" height="98"/>
+  <text class="bt" x="814" y="320">Targets (PR_MODE=mock or real)</text>
+  <text class="bs" x="814" y="342">Mock: pr-review-mock-hub:8101 (Live Inbox UI)</text>
+  <text class="bs" x="814" y="360">Real: api.github.com / gitlab.com/api/v4</text>
+  <text class="bs" x="814" y="378">Config stored in pr_review.reviewer_config</text>
+
+  <!-- Bottom Background Workflows + Postgres -->
+  <rect class="box" x="40" y="458" width="350" height="146"/>
+  <text class="bt" x="58" y="486">PR - 05 Outage Recovery Watchdog</text>
+  <text class="bs" x="58" y="508">Schedule Trigger: Every 15 seconds</text>
+  <text class="bs" x="58" y="528">Checks pending PRs &amp; failed/retryable outbox rows</text>
+  <text class="bs" x="58" y="548">Reclaims stale leases &amp; invokes PR - 03 / PR - 04</text>
+  <text class="bs" x="58" y="568">Verified live: 503 outage recovered in 12.44 s</text>
+
+  <rect class="box-soft" x="425" y="458" width="350" height="146"/>
+  <text class="bt" x="443" y="486">PostgreSQL 16 (pr_review schema)</text>
+  <text class="bs" x="443" y="508">Tables: webhook_deliveries, pull_requests, reviews,</text>
+  <text class="bs" x="443" y="526">comment_outbox, reviewer_config, daily_digests</text>
+  <text class="bs" x="443" y="548">Read-only role grafana_ro -> 5 views -> Grafana</text>
+  <text class="bs" x="443" y="568">Atomic ingest p50: 0.32 ms | p95: 0.43 ms</text>
+
+  <rect class="box" x="810" y="458" width="350" height="146"/>
+  <text class="bt" x="828" y="486">PR - 06 Daily PR Risk Digest</text>
+  <text class="bs" x="828" y="508">Schedule: Daily 08:00 PHT + POST /webhook/pr-digest</text>
+  <text class="bs" x="828" y="528">Aggregates 24h PRs, High/Critical count, risk flags,</text>
+  <text class="bs" x="828" y="548">and redacted secret counts into daily_digests</text>
+  <text class="bs" x="828" y="568">Protected by X-Sim-Key header authentication</text>
+
+  <!-- Arrows -->
+  <path class="line" d="M 292 202 L 373 202"/>
+  <path class="line" d="M 292 336 L 373 336"/>
+  <path class="line" d="M 717 209 L 798 209"/>
+  <path class="line" d="M 970 270 L 970 292"/>
+  <path class="line-dash" d="M 215 458 L 215 432 L 545 432 L 545 390"/>
+  <path class="line-dash" d="M 545 390 L 545 458"/>
+  <path class="line-dash" d="M 810 531 L 775 531"/>
+
+  <text class="sub" x="40" y="655">Project 11: n8n AI Pull Request Review Summaries (v1.0.0) — Monochrome Technical Diagram</text>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #111111; }
+      .sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; fill: #555555; }
+      .sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #333333; letter-spacing: 0.8px; }
+      .box { fill: #ffffff; stroke: #111111; stroke-width: 2; rx: 6; }
+      .box-dark { fill: #111111; stroke: #111111; stroke-width: 2; rx: 6; }
+      .box-soft { fill: #f5f5f5; stroke: #222222; stroke-width: 1.8; rx: 6; }
+      .group { fill: #fafafa; stroke: #888888; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 8; }
+      .bt { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #111111; }
+      .bt-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .bs { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.5px; fill: #444444; }
+      .bs-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.5px; fill: #dddddd; }
+      .line { stroke: #111111; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .line-dash { stroke: #444444; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrow); }
+      .lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #222222; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="675"/>
+  <rect x="0" y="0" width="1200" height="4" fill="#111111"/>
+  <text class="title" x="40" y="48">Windows 11 + Docker Desktop Replication Architecture</text>
+  <text class="sub" x="40" y="70">Dual-Mode Deployment: Attach to Project 1 n8n (:8443) or Standalone Profile (:5681) via PowerShell 7</text>
+  <line x1="40" y1="84" x2="1160" y2="84" stroke="#dddddd" stroke-width="1.5"/>
+
+  <!-- Step 1 -->
+  <rect class="group" x="40" y="108" width="1120" height="145"/>
+  <text class="sec" x="58" y="132">WINDOWS 11 HOST (PowerShell 7 + Docker Desktop WSL2 Backend)</text>
+
+  <rect class="box" x="62" y="150" width="240" height="84"/>
+  <text class="bt" x="78" y="176">1. Prerequisites</text>
+  <text class="bs" x="78" y="196">Docker Desktop (WSL2 enabled)</text>
+  <text class="bs" x="78" y="214">PowerShell 7 (pwsh) + Git</text>
+
+  <rect class="box" x="334" y="150" width="250" height="84"/>
+  <text class="bt" x="350" y="176">2. Setup &amp; Start</text>
+  <text class="bs" x="350" y="196">pwsh scripts/windows/start.ps1</text>
+  <text class="bs" x="350" y="214">(add -Standalone without Project 1)</text>
+
+  <rect class="box" x="616" y="150" width="250" height="84"/>
+  <text class="bt" x="632" y="176">3. Live Verification</text>
+  <text class="bs" x="632" y="196">pwsh scripts/windows/verify.ps1</text>
+  <text class="bs" x="632" y="214">12/12 checks | PSScriptAnalyzer 0</text>
+
+  <rect class="box-dark" x="898" y="150" width="240" height="84"/>
+  <text class="bt-w" x="914" y="176">4. Open Dashboards</text>
+  <text class="bs-w" x="914" y="196">Inbox: 127.0.0.1:8101</text>
+  <text class="bs-w" x="914" y="214">Grafana: 127.0.0.1:3003</text>
+
+  <path class="line" d="M 302 192 L 334 192"/>
+  <path class="line" d="M 584 192 L 616 192"/>
+  <path class="line" d="M 866 192 L 898 192"/>
+
+  <!-- Two Deployment Modes -->
+  <rect class="group" x="40" y="280" width="540" height="330"/>
+  <text class="sec" x="58" y="304">MODE A (DEFAULT): ATTACH TO PROJECT 1 SELF-HOSTED n8n</text>
+
+  <rect class="box-soft" x="62" y="324" width="496" height="76"/>
+  <text class="bt" x="78" y="350">Command: pwsh scripts/windows/start.ps1</text>
+  <text class="bs" x="78" y="370">Connects existing Project 1 container "n8n" to n8n-pr-review-summaries_net</text>
+  <text class="bs" x="78" y="388">Webhooks served via Caddy HTTPS at https://localhost:8443/webhook/pr-*</text>
+
+  <rect class="box" x="62" y="420" width="236" height="168"/>
+  <text class="bt" x="78" y="446">Shared Services</text>
+  <text class="bs" x="78" y="468">• n8n (Project 1)</text>
+  <text class="bs" x="78" y="488">• n8n-caddy (:8443)</text>
+  <text class="bs" x="78" y="508">• n8n-postgres</text>
+  <text class="bs" x="78" y="534">Zero extra n8n RAM</text>
+  <text class="bs" x="78" y="554">Project 11 adds 205 MiB</text>
+
+  <rect class="box" x="322" y="420" width="236" height="168"/>
+  <text class="bt" x="338" y="446">Project 11 Services</text>
+  <text class="bs" x="338" y="468">• pr-review-postgres</text>
+  <text class="bs" x="338" y="488">• pr-review-mock-hub (:8101)</text>
+  <text class="bs" x="338" y="508">• pr-review-grafana (:3003)</text>
+  <text class="bs" x="338" y="534">All ports 127.0.0.1-only</text>
+  <text class="bs" x="338" y="554">Zero conflict w/ P6/P9/P10</text>
+
+  <!-- Mode B -->
+  <rect class="group" x="620" y="280" width="540" height="330"/>
+  <text class="sec" x="638" y="304">MODE B (OPTIONAL): STANDALONE n8n (--profile standalone)</text>
+
+  <rect class="box-soft" x="642" y="324" width="496" height="76"/>
+  <text class="bt" x="658" y="350">Command: pwsh scripts/windows/start.ps1 -Standalone</text>
+  <text class="bs" x="658" y="370">Starts dedicated pr-review-n8n container on 127.0.0.1:5681</text>
+  <text class="bs" x="658" y="388">Set N8N_CONTAINER=pr-review-n8n &amp; N8N_WEBHOOK_BASE=http://localhost:5681</text>
+
+  <rect class="box" x="642" y="420" width="496" height="168"/>
+  <text class="bt" x="658" y="448">Optional Public Ingress &amp; Local Ollama on Windows 11</text>
+  <text class="bs" x="658" y="472">• Public GitHub/GitLab Webhooks: expose local webhook port via Cloudflare</text>
+  <text class="bs" x="658" y="490">  Tunnel (cloudflared) or Tailscale Funnel — never open raw router ports.</text>
+  <text class="bs" x="658" y="516">• Local LLM (₱0/mo): install Ollama for Windows, pull llama3.2 / qwen2.5-coder,</text>
+  <text class="bs" x="658" y="534">  set AI_PROVIDER=ollama and AI_ENDPOINT_URL=http://host.docker.internal:11434/v1/chat/completions.</text>
+  <text class="bs" x="658" y="560">• Re-run pwsh scripts/windows/apply-config.ps1 to sync changes to Postgres.</text>
+
+  <text class="sub" x="40" y="655">Project 11: n8n AI Pull Request Review Summaries (v1.0.0) — Monochrome Technical Diagram</text>
+</svg>
