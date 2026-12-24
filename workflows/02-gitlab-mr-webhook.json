@@ -1,0 +1,268 @@
+{
+  "id": "prrevgl000000002",
+  "name": "PR - 02 GitLab MR Webhook",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "pr02-0000-4000-8000-000000000001",
+      "name": "POST /webhook/pr-gitlab",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pr-gitlab",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "webhookId": "pr020000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "pr02-0000-4000-8000-000000000002",
+      "name": "Normalize GitLab MR Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const b64 = (s) => (typeof Buffer !== 'undefined') ? Buffer.from(s, 'utf8').toString('base64') : btoa(unescape(encodeURIComponent(s)));\nconst item = $input.first();\nconst headers = {};\nfor (const [k, v] of Object.entries(item.json.headers || {})) headers[k.toLowerCase()] = String(v);\nlet rawB64 = '';\nlet parsed = {};\nif (item.binary && item.binary.data && item.binary.data.data) {\n  rawB64 = item.binary.data.data;\n  try { parsed = JSON.parse(Buffer.from(rawB64, 'base64').toString('utf8')); } catch (_) { parsed = item.json.body || {}; }\n} else {\n  const body = item.json.body;\n  const rawStr = typeof body === 'string' ? body : JSON.stringify(body || {});\n  rawB64 = b64(rawStr);\n  try { parsed = typeof body === 'string' ? JSON.parse(body) : (body || {}); } catch (_) { parsed = {}; }\n}\nconst oa = parsed.object_attributes || {};\nconst proj = parsed.project || {};\nconst lastCommit = oa.last_commit || {};\nconst doc = {\n  provider: 'gitlab',\n  raw_b64: rawB64,\n  signature_header: headers['x-gitlab-token'] || '',\n  delivery_id: headers['x-gitlab-event-uuid'] || ('gl-' + (oa.iid || 0) + '-' + (lastCommit.id || Date.now())),\n  repo: proj.path_with_namespace || parsed.repo || 'unknown/repo',\n  pr_number: Number(oa.iid || parsed.iid || 1),\n  commit_sha: String(lastCommit.id || parsed.commit_sha || '00000000'),\n  title: String(oa.title || parsed.title || 'Merge Request'),\n  author: String((parsed.user && (parsed.user.username || parsed.user.name)) || 'gitlab-user'),\n  source_branch: String(oa.source_branch || 'feature'),\n  target_branch: String(oa.target_branch || 'main'),\n  pr_url: String(oa.url || ''),\n  diff_url: '',\n  inline_diff: String(parsed.inline_diff || oa.inline_diff || ''),\n};\nreturn [{ json: { payload_b64: b64(JSON.stringify(doc)) } }];"
+      }
+    },
+    {
+      "id": "pr02-0000-4000-8000-000000000003",
+      "name": "Verify Token & Queue MR",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT pr_review.ingest_webhook_b64($1) AS result;",
+        "options": {
+          "queryReplacement": "={{ $json.payload_b64 }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "prrevpgcred00001",
+          "name": "PR Review DB (Project 11)"
+        }
+      }
+    },
+    {
+      "id": "pr02-0000-4000-8000-000000000004",
+      "name": "Token Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        760,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.result.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "pr02-0000-4000-8000-000000000005",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        460
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.result }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "pr02-0000-4000-8000-000000000006",
+      "name": "Run AI Review Sub-Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        200
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "prrevai000000003",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "pr02-0000-4000-8000-000000000007",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $('Verify Token & Queue MR').item.json.result }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "pr02-0000-4000-8000-000000000008",
+      "name": "Newly Queued?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "q1",
+              "leftValue": "={{ $json.result.queued }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "POST /webhook/pr-gitlab": {
+      "main": [
+        [
+          {
+            "node": "Normalize GitLab MR Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize GitLab MR Event": {
+      "main": [
+        [
+          {
+            "node": "Verify Token & Queue MR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Token & Queue MR": {
+      "main": [
+        [
+          {
+            "node": "Token Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token Valid?": {
+      "main": [
+        [
+          {
+            "node": "Newly Queued?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run AI Review Sub-Workflow": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newly Queued?": {
+      "main": [
+        [
+          {
+            "node": "Run AI Review Sub-Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "id": "prrevdg000000006",
+  "name": "PR - 06 Daily PR Risk Digest & Simulator",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "pr06-0000-4000-8000-000000000001",
+      "name": "Daily 08:00 PHT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pr06-0000-4000-8000-000000000002",
+      "name": "POST /webhook/pr-digest",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pr-digest",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "pr060000-0000-4000-8000-000000000002",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "prrevsimcred0001",
+          "name": "PR Review Simulator Key (Project 11)"
+        }
+      }
+    },
+    {
+      "id": "pr06-0000-4000-8000-000000000003",
+      "name": "Compute 24h PR Risk Digest",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT pr_review.compute_daily_digest() AS digest;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "prrevpgcred00001",
+          "name": "PR Review DB (Project 11)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily 08:00 PHT": {
+      "main": [
+        [
+          {
+            "node": "Compute 24h PR Risk Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /webhook/pr-digest": {
+      "main": [
+        [
+          {
+            "node": "Compute 24h PR Risk Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

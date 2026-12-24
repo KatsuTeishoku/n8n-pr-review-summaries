@@ -1,0 +1,268 @@
+{
+  "id": "prrevgh000000001",
+  "name": "PR - 01 GitHub PR Webhook",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "pr01-0000-4000-8000-000000000001",
+      "name": "POST /webhook/pr-github",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pr-github",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "webhookId": "pr010000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "pr01-0000-4000-8000-000000000002",
+      "name": "Normalize GitHub PR Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const b64 = (s) => (typeof Buffer !== 'undefined') ? Buffer.from(s, 'utf8').toString('base64') : btoa(unescape(encodeURIComponent(s)));\nconst item = $input.first();\nconst headers = {};\nfor (const [k, v] of Object.entries(item.json.headers || {})) headers[k.toLowerCase()] = String(v);\nlet rawB64 = '';\nlet parsed = {};\nif (item.binary && item.binary.data && item.binary.data.data) {\n  rawB64 = item.binary.data.data;\n  try { parsed = JSON.parse(Buffer.from(rawB64, 'base64').toString('utf8')); } catch (_) { parsed = item.json.body || {}; }\n} else {\n  const body = item.json.body;\n  const rawStr = typeof body === 'string' ? body : JSON.stringify(body || {});\n  rawB64 = b64(rawStr);\n  try { parsed = typeof body === 'string' ? JSON.parse(body) : (body || {}); } catch (_) { parsed = {}; }\n}\nconst pr = parsed.pull_request || {};\nconst repoObj = parsed.repository || {};\nconst head = pr.head || {};\nconst base = pr.base || {};\nconst doc = {\n  provider: 'github',\n  raw_b64: rawB64,\n  signature_header: headers['x-hub-signature-256'] || '',\n  delivery_id: headers['x-github-delivery'] || ('gh-' + (pr.number || 0) + '-' + (head.sha || Date.now())),\n  repo: repoObj.full_name || parsed.repo || 'unknown/repo',\n  pr_number: Number(pr.number || parsed.number || 1),\n  commit_sha: String(head.sha || parsed.commit_sha || '00000000'),\n  title: String(pr.title || parsed.title || 'Pull Request'),\n  author: String((pr.user && pr.user.login) || (parsed.sender && parsed.sender.login) || 'github-user'),\n  source_branch: String(head.ref || 'feature'),\n  target_branch: String(base.ref || 'main'),\n  pr_url: String(pr.html_url || ''),\n  diff_url: String(pr.diff_url || ''),\n  inline_diff: String(parsed.inline_diff || pr.inline_diff || ''),\n};\nreturn [{ json: { payload_b64: b64(JSON.stringify(doc)) } }];"
+      }
+    },
+    {
+      "id": "pr01-0000-4000-8000-000000000003",
+      "name": "Verify HMAC & Queue PR",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT pr_review.ingest_webhook_b64($1) AS result;",
+        "options": {
+          "queryReplacement": "={{ $json.payload_b64 }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "prrevpgcred00001",
+          "name": "PR Review DB (Project 11)"
+        }
+      }
+    },
+    {
+      "id": "pr01-0000-4000-8000-000000000004",
+      "name": "Signature Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        760,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.result.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "pr01-0000-4000-8000-000000000005",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        460
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.result }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "pr01-0000-4000-8000-000000000006",
+      "name": "Run AI Review Sub-Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        200
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "prrevai000000003",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "pr01-0000-4000-8000-000000000007",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $('Verify HMAC & Queue PR').item.json.result }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "pr01-0000-4000-8000-000000000008",
+      "name": "Newly Queued?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "q1",
+              "leftValue": "={{ $json.result.queued }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "POST /webhook/pr-github": {
+      "main": [
+        [
+          {
+            "node": "Normalize GitHub PR Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize GitHub PR Event": {
+      "main": [
+        [
+          {
+            "node": "Verify HMAC & Queue PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify HMAC & Queue PR": {
+      "main": [
+        [
+          {
+            "node": "Signature Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature Valid?": {
+      "main": [
+        [
+          {
+            "node": "Newly Queued?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401 Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run AI Review Sub-Workflow": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newly Queued?": {
+      "main": [
+        [
+          {
+            "node": "Run AI Review Sub-Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "id": "prrevai000000003",
+  "name": "PR - 03 Diff Redactor, Risk Scanner & AI Review",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "pr03-0000-4000-8000-000000000001",
+      "name": "Called by PR Webhook",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "pr03-0000-4000-8000-000000000002",
+      "name": "POST /webhook/pr-review-run",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pr-review-run",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "pr030000-0000-4000-8000-000000000002",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "prrevsimcred0001",
+          "name": "PR Review Simulator Key (Project 11)"
+        }
+      }
+    },
+    {
+      "id": "pr03-0000-4000-8000-000000000003",
+      "name": "Claim Pending PRs",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM pr_review.claim_pending_prs(10);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "prrevpgcred00001",
+          "name": "PR Review DB (Project 11)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "pr03-0000-4000-8000-000000000004",
+      "name": "Redact, Risk-Scan & Call AI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const b64 = (s) => (typeof Buffer !== 'undefined') ? Buffer.from(s, 'utf8').toString('base64') : btoa(unescape(encodeURIComponent(s)));\nconst BT = String.fromCharCode(96);\nconst rows = $input.all().map((it) => it.json).filter((r) => r && r.pr_id);\nif (rows.length === 0) { return [{ json: { noop: true } }]; }\n\nconst redactDiff = (raw) => {\n  let count = 0;\n  let out = String(raw || '');\n  const rules = [\n    [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED_PRIVATE_KEY]'],\n    [/AKIA[0-9A-Z]{16}/g, '[REDACTED_AWS_KEY]'],\n    [/ghp_[A-Za-z0-9]{20,}/g, '[REDACTED_GITHUB_TOKEN]'],\n    [/github_pat_[A-Za-z0-9_]{20,}/g, '[REDACTED_GITHUB_TOKEN]'],\n    [/sk-[A-Za-z0-9]{24,}/g, '[REDACTED_API_KEY]'],\n    [/eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}/g, '[REDACTED_JWT]'],\n    [/Bearer\\s+[A-Za-z0-9._-]{20,}/g, 'Bearer [REDACTED_TOKEN]'],\n    [/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g, '[REDACTED_EMAIL]'],\n    [/\\b(?!0\\.0\\.0\\.0\\b)(?!127\\.0\\.0\\.1\\b)(?:\\d{1,3}\\.){3}\\d{1,3}\\b/g, '[REDACTED_IP]'],\n  ];\n  for (const [re, repl] of rules) {\n    out = out.replace(re, () => { count += 1; return repl; });\n  }\n  return { redacted: out, count };\n};\n\nconst scanDeterministic = (diffText) => {\n  const files = [];\n  let curFile = 'unknown';\n  const added = [];\n  let removed = 0;\n  for (const line of diffText.split('\\n')) {\n    if (line.startsWith('+++ b/')) {\n      curFile = line.slice(6).trim();\n      if (!files.includes(curFile)) files.push(curFile);\n    } else if (line.startsWith('+') && !line.startsWith('+++')) {\n      added.push([curFile, line.slice(1)]);\n    } else if (line.startsWith('-') && !line.startsWith('---')) {\n      removed += 1;\n    }\n  }\n  if (files.length === 0) files.push('src/app.py');\n  const flags = [];\n  const seen = new Set();\n  const add = (category, severity, file, detail) => {\n    const k = category + '::' + file;\n    if (!seen.has(k)) { seen.add(k); flags.push({ category, severity, file, detail }); }\n  };\n  for (const [fp, txt] of added) {\n    const low = txt.toLowerCase();\n    if (low.includes('[redacted_') || /api_key\\s*=|secret_key\\s*=|password\\s*=|private_key/.test(low)) {\n      add('hardcoded_secret', 'critical', fp, 'Hardcoded secret or credential assignment detected (redacted before LLM).');\n    }\n    if (/verify\\s*=\\s*false|skip_auth|allow_all|jwt\\.decode\\(|role\\s*=\\s*['\"]admin['\"]|bypass_auth|disable_csrf|\\brbac\\b/.test(low)) {\n      add('auth_permission_change', 'high', fp, 'Authentication, authorization, or TLS verification rule modified.');\n    }\n    if (/drop\\s+table|truncate\\s+table|delete\\s+from\\s+|alter\\s+table\\s+|execute\\(f[\"']/.test(low)) {\n      add('destructive_sql', 'high', fp, 'Destructive SQL migration or interpolated SQL statement detected.');\n    }\n    if (/privileged:\\s*true|user\\s+root|chmod\\s+777|0\\.0\\.0\\.0|cap_add:\\s*\\[sys_admin\\]|curl\\s*\\|?\\s*bash/.test(low)) {\n      add('privileged_infra_ci', 'high', fp, 'Privileged container, wildcard bind, or unsafe shell pipe detected.');\n    }\n  }\n  for (const fp of files) {\n    const fl = fp.toLowerCase();\n    if (/\\.env|dockerfile|docker-compose|\\.github\\/workflows|auth|security|migrations\\//.test(fl)) {\n      add('sensitive_file_touch', 'medium', fp, 'Sensitive infra, auth, or migration file modified (' + fp + ').');\n    }\n  }\n  if (added.length >= 80 && !files.some((f) => f.toLowerCase().includes('test'))) {\n    add('large_untested_diff', 'medium', files[0], 'Large diff (+' + added.length + ' lines) with no test file changes.');\n  }\n  return { files, linesAdded: added.length, linesRemoved: removed, flags };\n};\n\nconst outItems = [];\nfor (const row of rows) {\n  let rawDiff = String(row.raw_diff || '');\n  if (!rawDiff) {\n    const isReal = row.mode === 'real';\n    try {\n      if (row.provider === 'github') {\n        const url = isReal ? ('https://api.github.com/repos/' + row.repo + '/pulls/' + row.pr_number) : (row.mock_hub_url + '/api/github/repos/' + row.repo + '/pulls/' + row.pr_number + '/diff');\n        const hdrs = isReal ? { Accept: 'application/vnd.github.v3.diff', Authorization: 'Bearer ' + row.github_token, 'User-Agent': 'n8n-pr-review/1.0.0' } : { Accept: 'text/plain' };\n        const resp = await this.helpers.httpRequest({ method: 'GET', url, headers: hdrs, json: false, timeout: 10000 });\n        rawDiff = typeof resp === 'string' ? resp : JSON.stringify(resp);\n      } else {\n        const encRepo = encodeURIComponent(row.repo);\n        const url = isReal ? (row.gitlab_base_url + '/api/v4/projects/' + encRepo + '/merge_requests/' + row.pr_number + '/changes') : (row.mock_hub_url + '/api/gitlab/projects/' + encRepo + '/merge_requests/' + row.pr_number + '/changes');\n        const hdrs = isReal ? { 'PRIVATE-TOKEN': row.gitlab_token } : {};\n        const resp = await this.helpers.httpRequest({ method: 'GET', url, headers: hdrs, json: true, timeout: 10000 });\n        if (resp && resp.diff) rawDiff = String(resp.diff);\n        else if (resp && Array.isArray(resp.changes)) rawDiff = resp.changes.map((c) => '+++ b/' + (c.new_path || 'file') + '\\n' + (c.diff || '')).join('\\n');\n      }\n    } catch (_) {\n      rawDiff = 'diff --git a/src/unknown.py b/src/unknown.py\\n+++ b/src/unknown.py\\n+ # diff fetch fallback';\n    }\n  }\n  const maxChars = Number(row.max_diff_chars || 24000);\n  const clipped = rawDiff.length > maxChars ? rawDiff.slice(0, maxChars) + '\\n... [truncated]' : rawDiff;\n  const { redacted, count: redactedCount } = redactDiff(clipped);\n  const det = scanDeterministic(redacted);\n  const t0 = Date.now();\n  let aiJsonValid = false;\n  let aiObj = null;\n  try {\n    const aiHeaders = { 'Content-Type': 'application/json' };\n    if (row.ai_api_key) aiHeaders['Authorization'] = 'Bearer ' + row.ai_api_key;\n    const aiBody = {\n      model: row.ai_model || 'local-pr-reviewer-v1',\n      temperature: 0,\n      messages: [\n        { role: 'system', content: 'You are a concise code reviewer. Return strict JSON with keys: summary, risk_level, risk_score, approval_recommendation, risk_flags, file_notes.' },\n        { role: 'user', content: 'Repo: ' + row.repo + '\\nPR #' + row.pr_number + '\\nPR Title: ' + row.title + '\\nDIFF_START\\n' + redacted },\n      ],\n    };\n    const aiResp = await this.helpers.httpRequest({ method: 'POST', url: row.ai_endpoint_url || (row.mock_hub_url + '/v1/chat/completions'), headers: aiHeaders, body: aiBody, json: true, timeout: 20000 });\n    const content = aiResp && aiResp.choices && aiResp.choices[0] && aiResp.choices[0].message && aiResp.choices[0].message.content;\n    if (typeof content === 'string') {\n      const fence = BT + BT + BT;\n      let cleaned = content.trim();\n      if (cleaned.startsWith(fence)) cleaned = cleaned.replace(/^[^\\n]+\\n/, '').replace(new RegExp(fence + '\\\\s*$'), '').trim();\n      const parsed = JSON.parse(cleaned);\n      if (parsed && typeof parsed.summary === 'string' && Array.isArray(parsed.risk_flags)) { aiObj = parsed; aiJsonValid = true; }\n    }\n  } catch (_) { aiJsonValid = false; }\n  const aiLatencyMs = Math.max(0.5, Date.now() - t0);\n  const mergedFlags = [...det.flags];\n  const flagKeys = new Set(mergedFlags.map((f) => f.category + '::' + f.file));\n  if (aiObj && Array.isArray(aiObj.risk_flags)) {\n    for (const f of aiObj.risk_flags) {\n      const k = (f.category || 'other') + '::' + (f.file || '');\n      if (!flagKeys.has(k)) { flagKeys.add(k); mergedFlags.push({ category: String(f.category || 'other'), severity: String(f.severity || 'medium'), file: String(f.file || ''), detail: String(f.detail || '') }); }\n    }\n  }\n  const weights = { critical: 45, high: 30, medium: 15, low: 5 };\n  const riskScore = Math.min(100, mergedFlags.reduce((acc, f) => acc + (weights[f.severity] || 10), 0));\n  let riskLevel = 'low';\n  let rec = 'approve';\n  if (mergedFlags.some((f) => f.severity === 'critical') || riskScore >= 75) { riskLevel = 'critical'; rec = 'request_changes'; }\n  else if (mergedFlags.some((f) => f.severity === 'high') || riskScore >= 45) { riskLevel = 'high'; rec = 'request_changes'; }\n  else if (mergedFlags.length > 0 || riskScore >= 15) { riskLevel = 'medium'; rec = 'comment'; }\n  const summary = (aiObj && aiObj.summary) ? aiObj.summary : ('Reviewed ' + row.title + ' (' + det.files.length + ' files, +' + det.linesAdded + '/-' + det.linesRemoved + ' lines). Risk: ' + riskLevel.toUpperCase() + '.');\n  const fileNotes = (aiObj && Array.isArray(aiObj.file_notes)) ? aiObj.file_notes : det.files.slice(0, 6).map((f) => ({ file: f, note: 'Modified in diff' }));\n  const mdLines = [\n    '### AI Pull Request Review Summary',\n    '- **Repository:** ' + row.repo + ' (#' + row.pr_number + ') | **Commit:** ' + BT + String(row.commit_sha).slice(0, 10) + BT,\n    '- **Risk Level:** **' + riskLevel.toUpperCase() + '** (Score: ' + riskScore + '/100) | **Recommendation:** ' + BT + rec + BT,\n    '- **Diff Scope:** ' + det.files.length + ' file(s), +' + det.linesAdded + '/-' + det.linesRemoved + ' lines | **Secrets/PII Redacted:** ' + redactedCount,\n    '',\n    '**Summary:** ' + summary,\n  ];\n  if (mergedFlags.length > 0) {\n    mdLines.push('', '**Risk Flags:**');\n    for (const fl of mergedFlags) mdLines.push('- [' + fl.severity.toUpperCase() + '] ' + BT + fl.category + BT + ' (' + BT + fl.file + BT + '): ' + fl.detail);\n  } else { mdLines.push('', '**Risk Flags:** None detected.'); }\n  if (fileNotes.length > 0) {\n    mdLines.push('', '**File Notes:**');\n    for (const fn of fileNotes.slice(0, 6)) mdLines.push('- ' + BT + fn.file + BT + ': ' + fn.note);\n  }\n  const saveDoc = {\n    pr_id: row.pr_id, provider: row.provider, repo: row.repo, pr_number: row.pr_number, commit_sha: row.commit_sha,\n    summary, risk_level: riskLevel, risk_score: riskScore, approval_recommendation: rec,\n    risk_flags: mergedFlags, file_notes: fileNotes, redacted_count: redactedCount,\n    files_changed: det.files.length, lines_added: det.linesAdded, lines_removed: det.linesRemoved,\n    ai_provider: row.ai_provider || 'mock', ai_model: row.ai_model || 'local-pr-reviewer-v1',\n    ai_latency_ms: aiLatencyMs, ai_json_valid: aiJsonValid, comment_markdown: mdLines.join('\\n'),\n  };\n  outItems.push({ json: { noop: false, payload_b64: b64(JSON.stringify(saveDoc)) } });\n}\nreturn outItems;"
+      }
+    },
+    {
+      "id": "pr03-0000-4000-8000-000000000005",
+      "name": "Has Reviews to Save?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        800,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.noop }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "pr03-0000-4000-8000-000000000006",
+      "name": "Save Review & Enqueue Comment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1060,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT pr_review.save_review_b64($1) AS saved;",
+        "options": {
+          "queryReplacement": "={{ $json.payload_b64 }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "prrevpgcred00001",
+          "name": "PR Review DB (Project 11)"
+        }
+      }
+    },
+    {
+      "id": "pr03-0000-4000-8000-000000000007",
+      "name": "Dispatch Outbox Comments",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        240
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "prrevdp000000004",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "pr03-0000-4000-8000-000000000008",
+      "name": "Return NoOp",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        420
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { noop: true, reviewed: 0 } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Called by PR Webhook": {
+      "main": [
+        [
+          {
+            "node": "Claim Pending PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /webhook/pr-review-run": {
+      "main": [
+        [
+          {
+            "node": "Claim Pending PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Pending PRs": {
+      "main": [
+        [
+          {
+            "node": "Redact, Risk-Scan & Call AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redact, Risk-Scan & Call AI": {
+      "main": [
+        [
+          {
+            "node": "Has Reviews to Save?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Reviews to Save?": {
+      "main": [
+        [
+          {
+            "node": "Save Review & Enqueue Comment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return NoOp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Review & Enqueue Comment": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Outbox Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
