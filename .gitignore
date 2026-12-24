@@ -1,0 +1,13 @@
+# Secrets & local runtime files
+.env
+.env.local
+workflows/.generated/
+
+# Python / OS / IDE caches
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
