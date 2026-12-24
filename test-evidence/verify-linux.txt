@@ -1,0 +1,17 @@
+[PASS] 01. pr-review-postgres healthy
+[PASS] 02. pr-review-mock-hub healthy
+[PASS] 03. pr-review-grafana healthy
+[PASS] 04. n8n container healthy
+[PASS] 05. Mock PR Hub /health responds 200
+[PASS] 06. Grafana /api/health responds ok
+[PASS] 07. Grafana monochrome dashboard provisioned
+[PASS] 08. grafana_ro can read v_kpis
+[PASS] 09. grafana_ro denied access to reviewer_config
+[PASS] 10. Valid GitHub PR webhook -> 200 + queued
+[PASS] 11. Tampered GitHub signature -> 401
+[PASS] 12. Valid GitLab MR webhook -> 200 + queued
+[PASS] 13. Wrong GitLab token -> 401
+[PASS] 14. Replay delivery_id -> idempotent (duplicate=true)
+[PASS] 15. Comments posted & 0 secrets leaked to LLM
+[PASS] 16. Daily PR Risk Digest webhook -> 200
+=== SUMMARY: 16 passed, 0 failed ===
