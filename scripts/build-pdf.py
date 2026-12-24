@@ -179,7 +179,7 @@ HTML = f"""<!doctype html>
 <h3>Step-by-Step Instructions (Windows 11)</h3>
 <ol>
   <li><strong>Install Prerequisites:</strong> Install Docker Desktop for Windows (enable WSL2 integration), PowerShell 7 (<code>winget install Microsoft.PowerShell</code>), and Git for Windows.</li>
-  <li><strong>Clone or Unzip Repository:</strong> Extract <code>n8n-pr-review-summaries.zip</code> (or <code>git clone</code>) to a local folder such as <code>C:\Projects\n8n-pr-review-summaries</code> and open PowerShell 7 inside that directory.</li>
+  <li><strong>Clone or Unzip Repository:</strong> Extract <code>n8n-pr-review-summaries.zip</code> (or <code>git clone</code>) to a local folder such as <code>C:\Projects\\n8n-pr-review-summaries</code> and open PowerShell 7 inside that directory.</li>
   <li><strong>Start the Stack:</strong>
     <ul>
       <li><em>Mode A (Attach to Project 1's n8n on https://localhost:8443):</em> Run <code>pwsh -NoProfile -File scripts/windows/start.ps1</code>. This generates <code>.env</code> with CSPRNG secrets, starts Postgres + Mock/AI Hub + Grafana, connects <code>n8n</code> to <code>n8n-pr-review-summaries_net</code>, imports and publishes all 6 workflows, syncs <code>reviewer_config</code>, and restarts <code>n8n</code>.</li>

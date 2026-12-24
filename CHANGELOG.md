@@ -4,6 +4,7 @@ All notable changes to **n8n AI Pull Request Review Summaries** are documented i
 
 ## [1.0.0] - 2026-12-21
 ### Fixed (2026-12-23)
+- PDF report: Windows folder path now print in full. `build-pdf.py` had dropped some backslashes and letters.
 - Redrew the architecture diagrams so text stays inside its boxes and connector lines no longer cut through them. The deck and PDF report use the corrected versions.
 - PR Review Inbox: the "Inject 503 Outage" button did nothing because the page script was never closed correctly.
 - Re-recorded the demo, screenshots, and the matching deck and PDF images. The earlier ones showed Grafana panels failing to load.
