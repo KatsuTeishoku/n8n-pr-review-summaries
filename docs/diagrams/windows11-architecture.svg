@@ -89,15 +89,16 @@
   <rect class="box-soft" x="642" y="324" width="496" height="76"/>
   <text class="bt" x="658" y="350">Command: pwsh scripts/windows/start.ps1 -Standalone</text>
   <text class="bs" x="658" y="370">Starts dedicated pr-review-n8n container on 127.0.0.1:5681</text>
-  <text class="bs" x="658" y="388">Set N8N_CONTAINER=pr-review-n8n &amp; N8N_WEBHOOK_BASE=http://localhost:5681</text>
+  <text class="bs" x="658" y="388" style="letter-spacing:-0.2px">Set N8N_CONTAINER=pr-review-n8n &amp; N8N_WEBHOOK_BASE=http://localhost:5681</text>
 
   <rect class="box" x="642" y="420" width="496" height="168"/>
   <text class="bt" x="658" y="448">Optional Public Ingress &amp; Local Ollama on Windows 11</text>
   <text class="bs" x="658" y="472">• Public GitHub/GitLab Webhooks: expose local webhook port via Cloudflare</text>
   <text class="bs" x="658" y="490">  Tunnel (cloudflared) or Tailscale Funnel — never open raw router ports.</text>
   <text class="bs" x="658" y="516">• Local LLM (₱0/mo): install Ollama for Windows, pull llama3.2 / qwen2.5-coder,</text>
-  <text class="bs" x="658" y="534">  set AI_PROVIDER=ollama and AI_ENDPOINT_URL=http://host.docker.internal:11434/v1/chat/completions.</text>
-  <text class="bs" x="658" y="560">• Re-run pwsh scripts/windows/apply-config.ps1 to sync changes to Postgres.</text>
+  <text class="bs" x="658" y="534">  set AI_PROVIDER=ollama, and set AI_ENDPOINT_URL to</text>
+  <text class="bs" x="658" y="552">  http://host.docker.internal:11434/v1/chat/completions.</text>
+  <text class="bs" x="658" y="576">• Re-run pwsh scripts/windows/apply-config.ps1 to sync changes to Postgres.</text>
 
   <text class="sub" x="40" y="655">Project 11: n8n AI Pull Request Review Summaries (v1.0.0) — Monochrome Technical Diagram</text>
 </svg>
