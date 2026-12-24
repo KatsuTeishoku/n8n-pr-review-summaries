@@ -1,0 +1,13 @@
+[PASS] 01. pr-review-postgres healthy
+[PASS] 02. pr-review-mock-hub healthy
+[PASS] 03. pr-review-grafana healthy
+[PASS] 04. n8n container healthy
+[PASS] 05. Mock PR Hub /health responds ok
+[PASS] 06. Grafana /api/health responds ok
+[PASS] 07. Grafana dashboard provisioned
+[PASS] 08. grafana_ro can read v_kpis
+[PASS] 09. Valid GitHub PR webhook -> 200 + queued
+[PASS] 10. Tampered GitHub signature -> 401
+[PASS] 11. Valid GitLab MR webhook -> 200 + queued
+[PASS] 12. Comments posted & 0 secrets leaked to LLM
+=== PWSH SUMMARY: 12 passed, 0 failed ===
